@@ -31,3 +31,13 @@ On Chrome desktop, use staging accounts for the superuser, a manager, their dire
 The recorder retries failed chunks during the open session. If the backlog exceeds 64 MiB, capture stops and the remaining upload can be retried in the same session. Reloading or closing that session loses the in-memory backlog. Discarded drafts can be removed from HoHo while still open. Abandoned sessions and video files whose tasks were deleted require storage cleanup before rolling out to staff.
 
 The frontend is inactive while `VIDEO_INSTRUCTIONS_URL` is empty. Keep production on its current branch and schema when testing this work.
+
+## Vercel Preview
+
+Set these variables in the Vercel project under **Preview**, scoped to `feature/video-instructions`, then redeploy that Preview.
+
+- `HOHO_PREVIEW_SUPABASE_URL` is the staging Supabase HTTPS origin.
+- `HOHO_PREVIEW_SUPABASE_PUBLISHABLE_KEY` is the staging publishable or anon key.
+- `HOHO_PREVIEW_VIDEO_URL` is the verified public HTTPS origin for the Mac mini video API.
+
+Configure the video API's `HOHO_ORIGIN` to match the exact Preview hostname testers will use, preferably the stable branch URL. Keep the service role key and signing key in the Mac mini service environment. The Preview build requires all three variables together, rejects the existing production Supabase URL, and exposes only static frontend assets.
