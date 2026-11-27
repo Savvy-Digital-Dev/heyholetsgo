@@ -286,6 +286,7 @@ function normalizeTaskDedupeValue(value){
 }
 
 function activeTaskDedupeKey(task){
+  if (task.hasVideoInstruction && task.remoteId) return "video|" + task.remoteId;
   return [
     normalizeTaskDedupeValue(task.name || task.title),
     task.ownerId || task.owner_id || "",
@@ -557,6 +558,12 @@ function renderTasksForToday(){
         }
       });
       nameCell.appendChild(nameSpan);
+      if (task.remoteId && window.HoHoVideoInstructions) {
+        const instruction = document.createElement("div");
+        instruction.className = "instruction-controls";
+        window.HoHoVideoInstructions.mount(instruction, task.remoteId);
+        nameCell.appendChild(instruction);
+      }
       if (task.source && task.source !== "self") {
         const meta = document.createElement("div");
         meta.style.fontSize = "10px";
@@ -791,7 +798,7 @@ addTaskBtn.addEventListener("click", async ()=>{
     try {
       addTaskBtn.disabled = true;
       addTaskBtn.textContent = "Saving...";
-      await window.HoHoTaskService.createTask({
+      const assignment = {
         id: generateId(),
         name,
         effort,
@@ -803,12 +810,15 @@ addTaskBtn.addEventListener("click", async ()=>{
         task_date: key,
         deadlineAt,
         createdAt: new Date().toISOString()
-      }, currentUser.id);
+      };
+      const sentWithVideo = await window.HoHoVideoInstructions?.assign(assignment);
+      if (!sentWithVideo) await window.HoHoTaskService.createTask(assignment, currentUser.id);
       taskNameInput.value="";
       taskEffortInput.value="1";
       if (taskDeadlineInput) taskDeadlineInput.value = "";
       if (taskOwnerInput) taskOwnerInput.value = "self";
       if (taskSourceInput) taskSourceInput.value = "self";
+      syncTaskSourceOptions();
       if (cloudStatusText) cloudStatusText.textContent = "Task sent";
       if (window.HoHoAnalyticsService) {
         window.HoHoAnalyticsService.track("task_created", {
@@ -2940,6 +2950,7 @@ function setAuthStatus(message, isError) {
 }
 
 function showAuthScreen() {
+  window.HoHoVideoInstructions?.context(null, null, null);
   if (authScreenEl) authScreenEl.classList.remove("hidden");
   if (fullReportAreaEl) fullReportAreaEl.classList.add("hidden");
   if (topBarEl) topBarEl.classList.add("hidden");
@@ -3091,6 +3102,7 @@ function syncTaskSourceOptions() {
   });
 
   if (!sendingToOther) {
+    window.HoHoVideoInstructions?.context(currentUser?.id, role, null);
     taskSourceInput.value = "self";
     Array.from(taskSourceInput.options).forEach((option) => {
       option.disabled = option.value !== "self";
@@ -3111,7 +3123,25 @@ function syncTaskSourceOptions() {
   } else {
     taskSourceInput.value = "delegated";
   }
+  window.HoHoVideoInstructions?.context(currentUser?.id, role,
+    canAssignSelected && taskSourceInput.value === "assigned" ? taskOwnerInput.value : null);
 }
+
+window.addEventListener("hoho:video-tasks", event => {
+  const existing = new Map(allTasksList().map(task => [task.remoteId, task]));
+  let changed = false;
+  for (const row of event.detail) {
+    let task = existing.get(row.id);
+    if (task?.hasVideoInstruction) continue;
+    if (!task) {
+      task = window.HoHoTaskService.fromDbTask(row);
+      ensureArray(appState.tasks, row.task_date).push(task);
+    }
+    task.hasVideoInstruction = true;
+    changed = true;
+  }
+  if (changed) renderTasksForToday();
+});
 
 function dashboardDefaultDates() {
   const today = new Date(getTodayKey() + "T00:00:00");

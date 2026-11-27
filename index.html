@@ -197,6 +197,15 @@
           </select>
         </div>
       </div>
+      <div id="taskVideoSetup" class="instruction-controls" hidden>
+        <button type="button" id="explainWithVideo">Explain with video</button>
+        <span id="taskVideoDraft" aria-live="polite"></span>
+        <button type="button" id="taskVideoRemove" hidden>Lepas video</button>
+      </div>
+      <div class="instruction-controls">
+        <button type="button" id="taskVideoNotice" hidden></button>
+        <button type="button" id="taskVideoSent" hidden>Video yang dikirim</button>
+      </div>
       <div id="taskList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
     </div>
   </section>
@@ -830,6 +839,27 @@
 <img id="hohoTaskFloat" class="hoho-float hidden" src="hoho-happy.png" alt="Ho-Ho Task" />
 <img id="hohoLearningFloat" class="hoho-float hidden" src="hoho-book.png" alt="Ho-Ho Learning" />
 
+<dialog id="videoRecorderDialog" class="instruction-dialog" aria-labelledby="videoRecorderTitle">
+  <header><h2 id="videoRecorderTitle">Explain with video</h2><button type="button" id="videoRecorderClose">Tutup</button></header>
+  <video id="videoPreview" playsinline muted aria-label="Preview rekaman"></video>
+  <div class="instruction-controls">
+    <label><input type="checkbox" id="videoCamera"> Kamera</label>
+    <label><input type="checkbox" id="videoMic" checked> Mikrofon</label>
+    <button type="button" id="videoStart">Start recording</button>
+    <button type="button" id="videoStop" disabled>Stop recording</button>
+    <button type="button" id="videoRetry" hidden>Lanjutkan upload</button>
+  </div>
+  <p id="videoCaptureStatus" role="status"></p>
+</dialog>
+<dialog id="videoViewerDialog" class="instruction-dialog" aria-labelledby="videoWatchStatus">
+  <header><h2 id="videoWatchStatus">Video instruction</h2><button type="button" id="videoViewerClose">Tutup</button></header>
+  <video id="instructionPlayer" controls playsinline preload="metadata" aria-label="Video instruction"></video>
+</dialog>
+<dialog id="videoSentDialog" class="instruction-dialog" aria-labelledby="videoSentTitle">
+  <header><h2 id="videoSentTitle">Video yang dikirim</h2><button type="button" id="videoSentClose">Tutup</button></header>
+  <div id="videoSentList"></div>
+</dialog>
+
 <!-- app scripts -->
 <script src="assets/js/config/env.js"></script>
 <script src="assets/js/services/supabaseClient.js"></script>
@@ -844,6 +874,7 @@
 <script src="assets/js/services/migrationService.js"></script>
 <script src="assets/js/services/cloudService.js"></script>
 <script src="assets/js/core/state.js"></script> <!-- nanti isi state -->
+<script src="assets/js/services/videoInstructions.js"></script>
 <script src="assets/js/main.js"></script>
 
 </body>
